@@ -1,0 +1,5 @@
+flask==3.1.3 # rest api
+streamlit==1.68.0 # dashboard
+requests==2.34.2 # for dashboard
+pandas==3.1.2 # for dashboard display
+python-dotenv==1.2.4 # for env in dashboard
