@@ -1,4 +1,4 @@
-#include <Arduino.h>
+#include <arduino.h>
 
 const int trigPin = 5;    // Trig -> D5
 const int echoPin = 18;   // Echo -> D18

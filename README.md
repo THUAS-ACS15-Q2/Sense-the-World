@@ -6,6 +6,13 @@ Q2 project for the ACS course at The Hague University of Applied Sciences.
 The project uses C++ for the ESP32's code and Python for the dashboard,
 which the board can send stats to.
 
+## Project structure
+
+| Folder        | What it is                                              |
+|---------------|---------------------------------------------------------|
+| `stats_dash/` | Python stats server + Streamlit dashboard               |
+| `supasonic/`  | ESP32 code for the HC-SR04 ultrasonic sensor (jam check)|
+
 ## Requirements
 
 ### For dashboard:
@@ -13,7 +20,10 @@ which the board can send stats to.
 - Install requirements with `pip install -r requirements.txt`
 
 ### For ESP32:
-- **TBD**
+- ESP32 DevKit (ESP32-WROOM-32)
+- [VS Code](https://code.visualstudio.com/) with the **PlatformIO** extension
+- USB **data** cable (micro-USB), not a charge-only one
+- CP210x USB driver (if the board doesn't show up as a COM port)
 
 ## How to run
 
@@ -25,3 +35,26 @@ which the board can send stats to.
 4. Load the dashboard with `streamlit run dashboard.py`.
 
 **Ports**: 8000 for POSTing stats, 8501 for dashboard.
+
+### For ESP32 (ultrasonic sensor):
+
+1. Open the `supasonic` folder in VS Code with PlatformIO.
+2. Wire the HC-SR04 to the ESP32:
+
+   | HC-SR04 | ESP32 |
+   |---------|-------|
+   | VCC     | 3V3   |
+   | GND     | GND   |
+   | Trig    | D5    |
+   | Echo    | D18   |
+
+   > If you power the sensor from 5V instead, put a voltage divider
+   > (1 kΩ + 2 kΩ) on Echo. 5V on an ESP32 pin can damage it.
+
+3. Select the `supasonic` project in the PlatformIO status bar, then click **Upload**.
+4. Open the **Serial Monitor** at **115200 baud**.
+
+The sensor prints raw data as `echo_us,distance_cm`, 10 times per second.
+`0,0.0` means no echo (too close, too far, or a wiring problem).
+The HC-SR04 can't measure below ~2 cm. Use the raw output to calibrate
+the jam threshold.
