@@ -28,7 +28,7 @@ int main()
     long status = postSession("http://localhost:8000/sortsessions", password, session);
     curl_global_cleanup(); // clean buf
 
-    if (status == STATS_NO_REPLY) {
+    if (status == -1) {
         cout << "ERROR: no reply from server\n";
         return 1;
     }
