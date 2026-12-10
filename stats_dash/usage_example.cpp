@@ -1,54 +1,38 @@
-#include <stdio.h>
+#include <cstdlib>
+#include <iostream>
+
 #include <curl/curl.h>
+#include "stats_client.h"
 
-#define SERVER_URL "http://localhost:8000/sortsessions"
-#define API_PASSWORD "changeplsalsobedecentlylongotherwisesecurityissue!"
+using namespace std;
 
-int main(void)
+int main()
 {
-    // example data to send
-    const char *json =
-        "{"
-        "\"started\": \"2026-12-08T10:00:00Z\","
-        "\"ended\": null,"
-        "\"red\": 3,"
-        "\"orange\": 5,"
-        "\"yellow\": 2,"
-        "\"green\": 7,"
-        "\"purple\": 1,"
-        "\"rejects\": 4"
-        "}";
-
-    curl_global_init(CURL_GLOBAL_DEFAULT);
-    CURL *curl = curl_easy_init();
-    if (!curl) {
-        printf("ERROR: curl failed!\n");
+    const char *password = getenv("API_PASSWORD");
+    if (!password) {
+        cerr << "set API_PASSWORD first with API_PASSWORD=<passwd>\n";
         return 1;
     }
 
-    // curl headers
-    struct curl_slist *headers = NULL;
-    headers = curl_slist_append(headers, "Content-Type: application/json");
-    headers = curl_slist_append(headers, "X-API-Password: " API_PASSWORD);
+    // example data
+    SortSession session;
+    session.started = "2026-12-08T10:00:00Z";
+    session.red = 3;
+    session.orange = 5;
+    session.yellow = 2;
+    session.green = 7;
+    session.purple = 1;
+    session.rejects = 4;
 
-    // set them as option for upcoming request
-    curl_easy_setopt(curl, CURLOPT_URL, SERVER_URL);
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json);
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+    long status = postSession("http://localhost:8000/sortsessions", password, session);
+    curl_global_cleanup(); // clean buf
 
-    // send request! also prints error to stdio, or http status if got reply
-    CURLcode res = curl_easy_perform(curl);
-    if (res != CURLE_OK) {
-        printf("\nrequest failed: %s\n", curl_easy_strerror(res));
-    } else {
-        long code = 0;
-        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);
-        printf("\nReceived HTTP status %ld\n", code);
+    if (status == STATS_NO_REPLY) {
+        cout << "ERROR: no reply from server\n";
+        return 1;
     }
-
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
-    curl_global_cleanup();
-    // return err 1 if error in curl, or 0 if not
-    return res == CURLE_OK ? 0 : 1;
+    cout << "Received HTTP status " << status << "\n";
+    // return 0 if OK or 1 if got 201 from server
+    return status == 201 ? 0 : 1;
 }
