@@ -12,6 +12,7 @@ which the board can send stats to.
 |---------------|---------------------------------------------------------|
 | `stats_dash/` | Python stats server + Streamlit dashboard               |
 | `supasonic/`  | ESP32 code for the HC-SR04 ultrasonic sensor (jam check)|
+| `display/`    | ESP32 code for the OLED display (skittle counts)        |
 
 ## Requirements
 
