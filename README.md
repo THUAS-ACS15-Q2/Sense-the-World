@@ -59,3 +59,19 @@ The sensor prints raw data as `echo_us,distance_cm`, 10 times per second.
 `0,0.0` means no echo (too close, too far, or a wiring problem).
 The HC-SR04 can't measure below ~2 cm. Use the raw output to calibrate
 the jam threshold.
+### For OLED display:
+
+1. Copy `display.h` and `Display.cpp` from `Display/` into the ESP32 project's `src/` folder.
+2. Wire the OLED (SSD1306, 128x64, I2C address `0x3C`) to the ESP32:
+
+   | OLED | ESP32 |
+   |------|-------|
+   | VCC  | 3V3   |
+   | GND  | GND   |
+   | SDA  | D21   |
+   | SCL  | D22   |
+
+   > Use 3V3, not 5V. The display shares SDA/SCL with other I2C devices.
+
+3. In `platformio.ini`, add `lib_deps = olikraus/U8g2`.
+4. In `main.cpp`, add `#include "display.h"`, call `Display_init();` in `setup()`
